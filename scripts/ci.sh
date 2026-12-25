@@ -2,6 +2,7 @@
 # Unified local CI runner — concise output & per-step logs in .ci-logs/ (AI-friendly)
 # Usage:
 #   ./scripts/ci.sh              # run all checks (rust, cpp)
+#   ./scripts/ci.sh --changed    # run only checks matching changed files
 #   ./scripts/ci.sh rust         # run only rust checks (fmt, clippy, test, ts-rs)
 #   ./scripts/ci.sh cpp          # run only C++23 mqtt-uci-cpp build
 #   ./scripts/ci.sh --json       # emit machine-readable JSON summary at the end
@@ -14,23 +15,60 @@ LOG_DIR="$ROOT_DIR/.ci-logs"
 mkdir -p "$LOG_DIR"
 
 JSON_MODE=0
+CHANGED_MODE=0
 TARGETS=()
 for arg in "$@"; do
   case "$arg" in
     --json) JSON_MODE=1 ;;
+    --changed) CHANGED_MODE=1 ;;
     rust|cpp|frontend|all) TARGETS+=("$arg") ;;
     -h|--help)
-      sed -n '2,8p' "$0"
+      sed -n '2,9p' "$0"
       exit 0
       ;;
     *)
-      echo "Unknown arg: $arg (expected: rust | cpp | frontend | all | --json)" >&2
+      echo "Unknown arg: $arg (expected: rust | cpp | frontend | all | --changed | --json)" >&2
       exit 2
       ;;
   esac
 done
 
-if [ "${#TARGETS[@]}" -eq 0 ] || printf '%s\n' "${TARGETS[@]}" | grep -qx 'all'; then
+detect_changed_targets() {
+  local files=""
+  if git rev-parse --verify origin/main >/dev/null 2>&1; then
+    files="$(git diff --name-only origin/main...HEAD 2>/dev/null || true)"
+  fi
+  files="$(printf '%s\n%s\n%s\n' "$files" "$(git diff --name-only 2>/dev/null || true)" "$(git ls-files --others --exclude-standard 2>/dev/null || true)" | sed '/^$/d' | sort -u)"
+  if [ -z "$files" ]; then
+    echo ""
+    return
+  fi
+  local need_rust=0 need_cpp=0
+  while IFS= read -r f; do
+    case "$f" in
+      crates/*|contracts/*|Cargo.toml|Cargo.lock|rust-toolchain.toml) need_rust=1 ;;
+      services/mqtt-uci-cpp/*) need_cpp=1 ;;
+      scripts/*|.github/*) need_rust=1; need_cpp=1 ;;
+    esac
+  done <<< "$files"
+  local out=()
+  [ "$need_rust" -eq 1 ] && out+=(rust)
+  [ "$need_cpp" -eq 1 ] && out+=(cpp)
+  printf '%s\n' "${out[*]}"
+}
+
+if [ "$CHANGED_MODE" -eq 1 ] && [ "${#TARGETS[@]}" -eq 0 ]; then
+  detected="$(detect_changed_targets)"
+  if [ -z "$detected" ]; then
+    if [ "$JSON_MODE" -eq 1 ]; then
+      echo '{"passed":0,"failed":0,"skipped":"no relevant code changes","steps":[]}'
+    else
+      echo "=== CI Summary: skipped (no Rust/C++ code changes) ==="
+    fi
+    exit 0
+  fi
+  read -r -a TARGETS <<< "$detected"
+elif [ "${#TARGETS[@]}" -eq 0 ] || printf '%s\n' "${TARGETS[@]}" | grep -qx 'all'; then
   TARGETS=(rust cpp)
 fi
 
