@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Unified local CI runner — concise output & per-step logs in .ci-logs/ (AI-friendly)
 # Usage:
-#   ./scripts/ci.sh              # run all checks
+#   ./scripts/ci.sh              # run all checks (rust, cpp)
 #   ./scripts/ci.sh rust         # run only rust checks (fmt, clippy, test, ts-rs)
 #   ./scripts/ci.sh cpp          # run only C++23 mqtt-uci-cpp build
-#   ./scripts/ci.sh frontend     # run only frontend (build, lint)
 #   ./scripts/ci.sh --json       # emit machine-readable JSON summary at the end
 set -uo pipefail
 
@@ -32,7 +31,7 @@ for arg in "$@"; do
 done
 
 if [ "${#TARGETS[@]}" -eq 0 ] || printf '%s\n' "${TARGETS[@]}" | grep -qx 'all'; then
-  TARGETS=(rust cpp frontend)
+  TARGETS=(rust cpp)
 fi
 
 want() {
@@ -77,7 +76,7 @@ if want rust; then
   run_step "rust-clippy" "cargo clippy --workspace --all-targets -- -D warnings"
   run_step "rust-test"   "cargo test --workspace"
   if [ -d .git ]; then
-    run_step "ts-rs-sync" "test -z \"\$(git status --porcelain app/src/generated)\""
+    run_step "ts-rs-sync" "test -z \"\$(git status --porcelain contracts)\""
   fi
 fi
 

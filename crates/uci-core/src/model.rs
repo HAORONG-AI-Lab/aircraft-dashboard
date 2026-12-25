@@ -4,7 +4,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct UciSection {
     /// Section type (e.g., "controls", "interface", "song")
     pub section_type: String,
@@ -39,7 +39,7 @@ impl UciSection {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct UciPackage {
     pub name: String,
     pub sections: Vec<UciSection>,

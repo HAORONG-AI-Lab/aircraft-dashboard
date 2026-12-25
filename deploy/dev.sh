@@ -44,5 +44,11 @@ for _ in $(seq 1 30); do
   sleep 0.2
 done
 
-echo "==> Starting Vite 8 frontend on :5173 ..."
-(cd app && pnpm dev)
+APP_DIR="${APP_DIR:-../aircraft-dashboard-app}"
+if [[ -d "$APP_DIR" && -f "$APP_DIR/package.json" ]]; then
+  echo "==> Starting Vite 8 frontend from $APP_DIR on :5173 ..."
+  (cd "$APP_DIR" && pnpm dev)
+else
+  echo "==> Backend running on http://127.0.0.1:3000 ($APP_DIR not found; start frontend separately)."
+  wait
+fi

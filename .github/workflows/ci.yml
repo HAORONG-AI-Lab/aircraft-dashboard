@@ -34,11 +34,11 @@ jobs:
       - name: Run workspace tests (also regenerates ts-rs types)
         run: cargo test --workspace
 
-      - name: Check ts-rs generated types are up to date
+      - name: Check ts-rs generated contracts are up to date
         run: |
-          if [ -n "$(git status --porcelain app/src/generated)" ]; then
-            echo "::error::app/src/generated is out of sync with Rust types. Run 'cargo test --workspace' and commit the changes."
-            git diff -- app/src/generated
+          if [ -n "$(git status --porcelain contracts)" ]; then
+            echo "::error::contracts/ is out of sync with Rust types. Run 'cargo test --workspace' and commit the changes."
+            git diff -- contracts
             exit 1
           fi
 
@@ -60,34 +60,6 @@ jobs:
             -DCMAKE_CXX_COMPILER=g++-14 \
             -DCMAKE_CXX_FLAGS="-Werror"
           cmake --build services/mqtt-uci-cpp/build -j"$(nproc)"
-
-  frontend:
-    name: Frontend (typecheck, build, lint)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: app/pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck & build
-        run: pnpm build
-
-      - name: Lint
-        run: pnpm lint
 
   hygiene:
     name: Repo Hygiene (no committed secrets/keys)

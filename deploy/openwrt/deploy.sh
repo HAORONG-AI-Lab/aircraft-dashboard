@@ -5,6 +5,7 @@ set -euo pipefail
 # Usage: ./deploy/openwrt/deploy.sh root@192.168.1.1
 
 TARGET="${1:-root@192.168.1.1}"
+APP_DIR="${APP_DIR:-../aircraft-dashboard-app}"
 TLS_DIR="${TLS_DIR:-$HOME/.config/aircraft-dashboard/tls}"
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT_DIR"
@@ -23,7 +24,11 @@ ssh "$TARGET" "
 scp -O target/aarch64-unknown-linux-musl/release/dashboard-server "$TARGET:/usr/bin/dashboard-server"
 scp -O target/aarch64-unknown-linux-musl/release/a429-sim "$TARGET:/usr/bin/a429-sim"
 scp -O services/mqtt-uci-cpp/build-openwrt/mqtt-uci-server "$TARGET:/usr/bin/mqtt-uci-server"
-scp -O -r app/dist/* "$TARGET:/www/aircraft-dashboard/"
+if [[ -d "$APP_DIR/dist" ]]; then
+  scp -O -r "$APP_DIR/dist/"* "$TARGET:/www/aircraft-dashboard/"
+else
+  echo "==> Warning: $APP_DIR/dist not found; skipping static UI upload."
+fi
 
 SCHEME="http"
 if [[ -f "$TLS_DIR/cert.pem" && -f "$TLS_DIR/key.pem" ]]; then

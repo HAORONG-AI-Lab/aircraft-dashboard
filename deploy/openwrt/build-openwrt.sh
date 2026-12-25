@@ -60,11 +60,16 @@ zig c++ -target aarch64-linux-musl -std=c++23 -O2 -s \
   -lmosquitto -lpthread \
   -o "$CPP_BUILD_DIR/mqtt-uci-server"
 
-echo "==> Building frontend static assets (Vite+ / Rolldown)..."
-(cd app && pnpm build)
+APP_DIR="${APP_DIR:-../aircraft-dashboard-app}"
+if [[ -d "$APP_DIR" && -f "$APP_DIR/package.json" ]]; then
+  echo "==> Building frontend static assets from $APP_DIR (Vite+ / Rolldown)..."
+  (cd "$APP_DIR" && pnpm build)
+else
+  echo "==> Skipping frontend build ($APP_DIR not found; set APP_DIR=/path/to/aircraft-dashboard-app to include)."
+fi
 
 echo "==> Build outputs:"
 echo "  - target/aarch64-unknown-linux-musl/release/dashboard-server"
 echo "  - target/aarch64-unknown-linux-musl/release/a429-sim"
 echo "  - services/mqtt-uci-cpp/build-openwrt/mqtt-uci-server"
-echo "  - app/dist/"
+[[ -d "$APP_DIR/dist" ]] && echo "  - $APP_DIR/dist/"

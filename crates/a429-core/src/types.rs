@@ -16,7 +16,7 @@ pub mod labels {
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub enum FlightPhase {
     Takeoff,
     Climb,
@@ -27,7 +27,7 @@ pub enum FlightPhase {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct FlightParameters {
     pub altitude: f64,       // feet (0 .. 45000)
     pub airspeed: f64,       // knots (0 .. 500)
@@ -66,7 +66,7 @@ impl Default for FlightParameters {
 
 /// Decoded representation of a 32-bit ARINC 429 word
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct Arinc429Word {
     pub name: String,
     pub label_octal: String,
@@ -105,7 +105,7 @@ impl Arinc429Word {
 
 /// Combined telemetry frame sent over MQTT/WebSocket at 10Hz
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct A429Frame {
     pub flight: FlightParameters,
     pub words: Vec<Arinc429Word>,
@@ -114,7 +114,7 @@ pub struct A429Frame {
 /// Control commands accepted by `a429-sim`
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, TS)]
 #[serde(tag = "action", rename_all = "snake_case")]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub enum A429Command {
     Pause,
     Resume,

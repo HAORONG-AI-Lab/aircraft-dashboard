@@ -77,12 +77,18 @@ The UI follows a Material 3 / Google Home tonal design language, with colour, ra
 
 ---
 
+## Split Repositories
+
+- **Backend (this repo):** `li000592/aircraft-dashboard` — Rust (`dashboard-server`, `a429-sim`, `a429-core`, `uci-core`), C++23 (`mqtt-uci-server`), OpenWrt deploy scripts, and exported TypeScript contracts (`contracts/`).
+- **Frontend / Tauri UI:** [`li000592/aircraft-dashboard-app`](https://github.com/li000592/aircraft-dashboard-app) — Tauri v2 + React 19 + TypeScript + Tailwind v4. Sync types via `./scripts/sync-contracts.sh`.
+
+---
+
 ## Repository Layout
 
 ```text
 .
-├── app/                      # Tauri v2 + React 19 + Vite 8 + Tailwind v4 frontend
-│   └── src/generated/        # Auto-generated TypeScript types (ts-rs) — do not hand-edit
+├── contracts/                # Auto-generated TypeScript types (ts-rs) — do not hand-edit
 ├── crates/
 │   ├── a429-core/            # ARINC 429 32-bit BNR codec & flight dynamics simulator
 │   ├── a429-sim/             # Standalone 10Hz MQTT telemetry publisher daemon

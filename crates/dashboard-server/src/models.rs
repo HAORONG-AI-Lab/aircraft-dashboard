@@ -6,7 +6,7 @@ use uci_core::UciPackage;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, TS)]
 #[serde(rename_all = "snake_case")]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub enum UserRole {
     Admin,
     Engineer,
@@ -35,7 +35,7 @@ impl UserRole {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct UserInfo {
     pub id: i64,
     pub username: String,
@@ -44,21 +44,21 @@ pub struct UserInfo {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct LoginRequest {
     pub username: String,
     pub password: String,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct LoginResponse {
     pub token: String,
     pub user: UserInfo,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct CreateUserRequest {
     pub username: String,
     pub password: String,
@@ -66,7 +66,7 @@ pub struct CreateUserRequest {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct UpdateUciRequest {
     #[serde(default)]
     pub options: IndexMap<String, String>,
@@ -74,7 +74,7 @@ pub struct UpdateUciRequest {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct CreateUciSectionRequest {
     pub section_type: String,
     pub name: Option<String>,
@@ -85,7 +85,7 @@ pub struct CreateUciSectionRequest {
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct MqttPublishRequest {
     pub topic: String,
     pub payload: String,
@@ -94,7 +94,7 @@ pub struct MqttPublishRequest {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct MqttLogEntry {
     pub topic: String,
     pub payload: String,
@@ -102,7 +102,7 @@ pub struct MqttLogEntry {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct SystemStats {
     pub hostname: String,
     pub platform: String,
@@ -117,7 +117,7 @@ pub struct SystemStats {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub struct UciAck {
     pub req_id: String,
     pub pkg: String,
@@ -130,7 +130,7 @@ pub struct UciAck {
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(tag = "type", content = "data", rename_all = "snake_case")]
-#[ts(export, export_to = "../../../app/src/generated/")]
+#[ts(export, export_to = "../../../contracts/")]
 pub enum WsEvent {
     UciUpdated(UciPackage),
     UciAck(UciAck),
