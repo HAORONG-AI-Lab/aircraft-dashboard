@@ -185,8 +185,16 @@ Package parse_uci(const std::string& package_name, const std::string& content) {
     if (current.has_value()) {
         pkg.sections.push_back(std::move(*current));
     }
+    std::map<std::string, size_t> type_counts;
     for (auto& sec : pkg.sections) {
-        if (sec.uuid.empty()) sec.uuid = generate_uuid_v4();
+        size_t idx = type_counts[sec.section_type]++;
+        if (sec.uuid.empty()) {
+            if (sec.name.has_value() && !sec.name->empty()) {
+                sec.uuid = package_name + ":" + sec.section_type + ":" + *sec.name;
+            } else {
+                sec.uuid = package_name + ":" + sec.section_type + ":@" + std::to_string(idx);
+            }
+        }
     }
     return pkg;
 }

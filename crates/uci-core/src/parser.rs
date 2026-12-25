@@ -1,6 +1,6 @@
 use crate::model::{UciPackage, UciSection};
 use indexmap::IndexMap;
-use uuid::Uuid;
+use std::collections::HashMap;
 
 /// Tokenize a single UCI line respecting single and double quotes and `#` comments.
 fn tokenize_line(line: &str) -> Vec<String> {
@@ -117,9 +117,18 @@ pub fn parse_uci(package_name: &str, content: &str) -> UciPackage {
         sections.push(sec);
     }
 
+    let mut type_counts: HashMap<String, usize> = HashMap::new();
     for sec in &mut sections {
+        let count = type_counts.entry(sec.section_type.clone()).or_insert(0);
+        let idx = *count;
+        *count += 1;
         if sec.uuid.is_empty() {
-            sec.uuid = Uuid::new_v4().to_string();
+            sec.uuid = match &sec.name {
+                Some(name) if !name.is_empty() => {
+                    format!("{}:{}:{}", package_name, sec.section_type, name)
+                }
+                _ => format!("{}:{}:@{}", package_name, sec.section_type, idx),
+            };
         }
     }
 
@@ -199,5 +208,29 @@ config interface 'lan'
         let serialized = serialize_uci(&parsed);
         let reparsed = parse_uci("network", &serialized);
         assert_eq!(parsed, reparsed);
+    }
+
+    #[test]
+    fn deterministic_ids_for_unnamed_and_anonymous_sections() {
+        let input = r#"
+config system
+	option hostname 'OpenWrt'
+
+config rule
+	option name 'Allow-DHCP-Renew'
+
+config rule
+	option name 'Allow-Ping'
+
+config timeserver 'ntp'
+	option enabled '1'
+"#;
+        let first = parse_uci("system", input);
+        let second = parse_uci("system", input);
+        assert_eq!(first, second);
+        assert_eq!(first.sections[0].uuid, "system:system:@0");
+        assert_eq!(first.sections[1].uuid, "system:rule:@0");
+        assert_eq!(first.sections[2].uuid, "system:rule:@1");
+        assert_eq!(first.sections[3].uuid, "system:timeserver:ntp");
     }
 }
