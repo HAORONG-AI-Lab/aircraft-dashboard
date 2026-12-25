@@ -52,4 +52,5 @@ ssh "$TARGET" "
   /etc/init.d/a429-sim enable && /etc/init.d/a429-sim restart
   /etc/init.d/dashboard-server enable && /etc/init.d/dashboard-server restart
 "
+"$ROOT_DIR/deploy/openwrt/smoke-check.sh" "${TARGET#*@}" "$SCHEME"
 echo "==> Done! Open ${SCHEME}://${TARGET#*@}:3000"
