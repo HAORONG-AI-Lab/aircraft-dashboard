@@ -1,0 +1,15 @@
+[package]
+name = "uci-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+indexmap.workspace = true
+ts-rs.workspace = true

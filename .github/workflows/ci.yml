@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test, ts-rs drift)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace tests (also regenerates ts-rs types)
+        run: cargo test --workspace
+
+      - name: Check ts-rs generated types are up to date
+        run: |
+          if [ -n "$(git status --porcelain app/src/generated)" ]; then
+            echo "::error::app/src/generated is out of sync with Rust types. Run 'cargo test --workspace' and commit the changes."
+            git diff -- app/src/generated
+            exit 1
+          fi
+
+  cpp:
+    name: C++23 (mqtt-uci-cpp)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++-14 libmosquitto-dev
+
+      - name: Configure & build mqtt-uci-server
+        run: |
+          cmake -S services/mqtt-uci-cpp -B services/mqtt-uci-cpp/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=g++-14 \
+            -DCMAKE_CXX_FLAGS="-Werror"
+          cmake --build services/mqtt-uci-cpp/build -j"$(nproc)"
+
+  frontend:
+    name: Frontend (typecheck, build, lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck & build
+        run: pnpm build
+
+      - name: Lint
+        run: pnpm lint
+
+  hygiene:
+    name: Repo Hygiene (no committed secrets/keys)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure no TLS keys or local DB files are committed
+        run: |
+          BAD=$(git ls-files '*.pem' '*.key' 'data/db/*.db' 'data/uci_backup/*' || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::Sensitive or generated files are tracked in git:"
+            echo "$BAD"
+            exit 1
+          fi

@@ -1,0 +1,15 @@
+{
+  "name": "aircraft-dashboard",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --dir app dev",
+    "dev:sim": "pnpm --dir app dev:sim",
+    "dev:local": "pnpm --dir app dev:local",
+    "build": "pnpm --dir app build",
+    "tauri:dev": "pnpm --dir app tauri:dev",
+    "tauri:sim": "pnpm --dir app tauri:sim",
+    "tauri:local": "pnpm --dir app tauri:local",
+    "ci": "bash scripts/ci.sh",
+    "ci:json": "bash scripts/ci.sh --json"
+  }
+}

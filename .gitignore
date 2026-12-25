@@ -1,0 +1,40 @@
+# Rust build output
+/target
+**/target
+
+# Node / Frontend
+node_modules/
+app/dist/
+app/.vite/
+
+# Tauri generated files (recreated by `tauri build` / `tauri dev`)
+app/src-tauri/gen/
+
+# C++ build artifacts
+services/mqtt-uci-cpp/build/
+services/mqtt-uci-cpp/build-openwrt/
+
+# Runtime data
+data/db/
+data/uci_backup/
+*.db
+*.db-shm
+*.db-wal
+*.bak
+
+# Secrets / TLS
+.env
+.env.*
+*.pem
+*.key
+
+# Local CI output
+.ci-logs/
+
+# Private handoff notes (contain LAN/device details)
+PROJECT_MEMORY.md
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

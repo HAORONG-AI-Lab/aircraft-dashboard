@@ -1,0 +1,35 @@
+#!/bin/sh /etc/rc.common
+
+START=97
+STOP=10
+USE_PROCD=1
+
+start_service() {
+    mkdir -p /etc/aircraft-dashboard/db /etc/aircraft-dashboard/uci_backup /etc/aircraft-dashboard/tls
+    if [ ! -f /etc/aircraft-dashboard/jwt.secret ]; then
+        head -c 32 /dev/urandom | hexdump -ve '1/1 "%02x"' > /etc/aircraft-dashboard/jwt.secret
+        chmod 600 /etc/aircraft-dashboard/jwt.secret
+    fi
+    JWT_SECRET="$(cat /etc/aircraft-dashboard/jwt.secret)"
+    procd_open_instance
+    procd_set_param env JWT_SECRET="$JWT_SECRET"
+    procd_set_param command /usr/bin/dashboard-server \
+        --host 0.0.0.0 \
+        --port 3000 \
+        --database-url sqlite:///etc/aircraft-dashboard/db/dashboard.db \
+        --uci-dir /etc/config \
+        --uci-backup-dir /etc/aircraft-dashboard/uci_backup \
+        --openwrt \
+        --mqtt-host 127.0.0.1 \
+        --mqtt-port 1883 \
+        --static-dir /www/aircraft-dashboard
+    if [ -f /etc/aircraft-dashboard/tls/cert.pem ] && [ -f /etc/aircraft-dashboard/tls/key.pem ]; then
+        procd_append_param command \
+            --tls-cert /etc/aircraft-dashboard/tls/cert.pem \
+            --tls-key /etc/aircraft-dashboard/tls/key.pem
+    fi
+    procd_set_param respawn
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_close_instance
+}
