@@ -375,7 +375,10 @@ void Manager::trigger_openwrt_reload(const std::string& package_name) const {
         package_name == "wireless" || package_name == "firewall" ||
         package_name == "dhcp") {
         std::cout << "[uci-cpp] Triggering OpenWrt reload_config for " << package_name << std::endl;
-        (void)std::system("reload_config");
+        const int rc = std::system("reload_config");
+        if (rc != 0) {
+            std::cerr << "[uci-cpp] reload_config failed (rc=" << rc << ") for " << package_name << std::endl;
+        }
     }
 }
 
