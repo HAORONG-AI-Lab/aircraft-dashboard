@@ -86,11 +86,10 @@ if want cpp; then
   run_step "cpp-build"     "cmake --build services/mqtt-uci-cpp/build -j"
   # Same toolchain as GitHub Actions (Ubuntu + g++-14 + glibc). Catches warnings that
   # Apple clang does not emit (e.g. -Wunused-result). Skipped on GitHub itself, where
-  # the job already runs natively; set CI_SKIP_LINUX=1 to skip locally (not recommended).
+  # the job already runs natively; Docker is started on demand and stopped afterwards.
+  # Set CI_SKIP_LINUX=1 to skip locally (not recommended).
   if [ -z "${GITHUB_ACTIONS:-}" ] && [ "${CI_SKIP_LINUX:-0}" != "1" ]; then
-    run_step "cpp-linux" "docker info >/dev/null 2>&1 || { echo 'Docker is not running: start it, or set CI_SKIP_LINUX=1'; exit 1; }; \
-      docker image inspect aircraft-ci-cpp >/dev/null 2>&1 || docker build -q -t aircraft-ci-cpp -f scripts/ci/cpp.Dockerfile scripts/ci; \
-      docker run --rm -v \"$ROOT_DIR\":/src:ro aircraft-ci-cpp bash -c 'cmake -S services/mqtt-uci-cpp -B /tmp/b -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CXX_FLAGS=-Werror && cmake --build /tmp/b -j'"
+    run_step "cpp-linux" "bash scripts/ci/cpp-linux.sh"
   fi
 fi
 
