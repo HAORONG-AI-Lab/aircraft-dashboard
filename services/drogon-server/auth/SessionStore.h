@@ -45,6 +45,11 @@ class SessionStore final {
     return it->second;
   }
 
+  bool revoke(std::string_view token) {
+    std::scoped_lock lock(mu_);
+    return sessions_.erase(std::string(token)) > 0;
+  }
+
  private:
   mutable std::mutex mu_;
   std::unordered_map<std::string, UserRecord> sessions_;

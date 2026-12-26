@@ -29,27 +29,30 @@ Json::Value parse_payload_or_string(const std::string& raw) {
 void ExternalApiController::telemetry(
     const drogon::HttpRequestPtr& /*req*/,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback) const {
-  const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                          std::chrono::system_clock::now().time_since_epoch())
-                          .count();
-
-  Json::Value telemetry;
-  telemetry["altitude_ft"] = 35000.0;
-  telemetry["airspeed_kt"] = 285.0;
-  telemetry["ground_speed_kt"] = 455.0;
-  telemetry["vertical_speed_fpm"] = 0.0;
-  telemetry["heading_deg"] = 270.0;
-  telemetry["pitch_deg"] = 2.2;
-  telemetry["roll_deg"] = 0.0;
-  telemetry["mach"] = 0.78;
-  telemetry["phase"] = "cruise";
+  auto snap = TopicCache::instance().get("aircraft/telemetry/flight");
+  if (!snap.has_value()) {
+    snap = TopicCache::instance().get("aircraft/a429/latest");
+  }
+  if (!snap.has_value()) {
+    Json::Value err;
+    err["error"] = "no telemetry received yet";
+    err["schema_version"] = "1.0";
+    err["service"] = "drogon-dashboard-server";
+    err["source"] = "mqtt";
+    auto resp = drogon::HttpResponse::newHttpJsonResponse(err);
+    resp->setStatusCode(drogon::k503ServiceUnavailable);
+    resp->addHeader("Cache-Control", "no-store");
+    callback(resp);
+    return;
+  }
 
   Json::Value body;
   body["schema_version"] = "1.0";
   body["service"] = "drogon-dashboard-server";
-  body["source"] = "stub";
-  body["timestamp_ms"] = static_cast<Json::Int64>(now_ms);
-  body["telemetry"] = telemetry;
+  body["source"] = "mqtt";
+  body["topic"] = snap->topic;
+  body["timestamp_ms"] = static_cast<Json::Int64>(snap->updated_at_ms);
+  body["telemetry"] = parse_payload_or_string(snap->payload);
 
   auto resp = drogon::HttpResponse::newHttpJsonResponse(body);
   resp->addHeader("Cache-Control", "no-store");

@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <mutex>
 #include <string>
+#include <string_view>
 
 namespace api {
 
@@ -27,6 +28,15 @@ drogon::HttpResponsePtr json_error(drogon::HttpStatusCode code, const std::strin
   auto resp = drogon::HttpResponse::newHttpJsonResponse(body);
   resp->setStatusCode(code);
   return resp;
+}
+
+std::string_view bearer_token(const std::string& header) {
+  constexpr std::string_view kPrefix = "Bearer ";
+  if (header.size() <= kPrefix.size() ||
+      std::string_view(header).substr(0, kPrefix.size()) != kPrefix) {
+    return {};
+  }
+  return std::string_view(header).substr(kPrefix.size());
 }
 
 }  // namespace
@@ -102,6 +112,37 @@ void AuthController::login(
   body["token"] = *token;
   body["username"] = user->username;
   body["role"] = user->role;
+  callback(drogon::HttpResponse::newHttpJsonResponse(body));
+}
+
+void AuthController::me(const drogon::HttpRequestPtr& req,
+                        std::function<void(const drogon::HttpResponsePtr&)>&& callback) const {
+  const std::string auth_header = req->getHeader("Authorization");
+  const std::string_view token = bearer_token(auth_header);
+  if (const auto user = SessionStore::instance().lookup(token); user.has_value()) {
+    Json::Value body;
+    body["username"] = user->username;
+    body["role"] = user->role;
+    body["auth_type"] = "session";
+    callback(drogon::HttpResponse::newHttpJsonResponse(body));
+    return;
+  }
+
+  Json::Value body;
+  body["username"] = "api-token";
+  body["role"] = "admin";
+  body["auth_type"] = "env";
+  callback(drogon::HttpResponse::newHttpJsonResponse(body));
+}
+
+void AuthController::logout(const drogon::HttpRequestPtr& req,
+                            std::function<void(const drogon::HttpResponsePtr&)>&& callback) const {
+  const std::string auth_header = req->getHeader("Authorization");
+  const std::string_view token = bearer_token(auth_header);
+  const bool revoked = SessionStore::instance().revoke(token);
+
+  Json::Value body;
+  body["status"] = revoked ? "logged_out" : "noop";
   callback(drogon::HttpResponse::newHttpJsonResponse(body));
 }
 
