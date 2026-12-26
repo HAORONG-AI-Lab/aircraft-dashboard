@@ -54,6 +54,10 @@ detect_changed_targets() {
   local out=()
   [ "$need_rust" -eq 1 ] && out+=(rust)
   [ "$need_cpp" -eq 1 ] && out+=(cpp)
+  if [ "${#out[@]}" -eq 0 ]; then
+    echo ""
+    return
+  fi
   printf '%s\n' "${out[*]}"
 }
 
