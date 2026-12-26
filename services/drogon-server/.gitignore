@@ -1,0 +1,10 @@
+build/
+data/*.db
+uploads/
+*.db
+*.db-journal
+*.db-wal
+.guardrails/log.jsonl
+.guardrails/evidence/
+.guardrails/verify-state.json
+.guardrails/verify-launch.log

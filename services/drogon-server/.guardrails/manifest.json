@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "stack": "drogon",
+  "strictReact": false,
+  "burnIn": true,
+  "tools": [
+    "antigravity",
+    "cursor",
+    "claude",
+    "copilot"
+  ],
+  "files": {
+    "AGENTS.md": {
+      "hash": "2028b982244faf57c0be35382b5b8d5c7e7533e240ff80dec01b159bd7ee3cc9",
+      "kind": "block"
+    },
+    ".guardrails/BACKGROUND.md": {
+      "hash": "826a87b48417176b5312b50152ccad0213e1edb1ea3f1e87ad52eab8ca70115e",
+      "kind": "managed"
+    },
+    ".agents/skills/no-prose/SKILL.md": {
+      "hash": "208ee29daddf8fe899bb17f094e13725c64e1302478854b5b0ac1bbe70d152e4",
+      "kind": "managed"
+    },
+    ".agents/skills/no-comments/SKILL.md": {
+      "hash": "d7dce1261393d336c295d57d0e162d07126a1841cb67fb7e4cd0f9d761333b70",
+      "kind": "managed"
+    },
+    ".agents/skills/create-verification-skill/SKILL.md": {
+      "hash": "f992824061cfe6db2d910e5841050c605b024020b9c0c02ce90101f1a2c0b5e9",
+      "kind": "managed"
+    },
+    ".agents/skills/shift-left/SKILL.md": {
+      "hash": "3fffb21ccd89125cfab4e594906a324156799f5259649ce76eab99dabaf42a12",
+      "kind": "managed"
+    },
+    ".agents/skills/intent-compete/SKILL.md": {
+      "hash": "db5c7fe016c66c29b09b3bd80cf732f7e76fa3f8f7f1a6b82c50a2ed2a870f38",
+      "kind": "managed"
+    },
+    ".agents/skills/statechart/SKILL.md": {
+      "hash": "fd42896a2170203ca31b32e29f58053e4ed84cece1e40e31a6ace5a81b069b6f",
+      "kind": "managed"
+    },
+    ".cursor/rules/ui-guardrails.mdc": {
+      "hash": "379123d6d7977134a337223d9f64b1f988dbe7fa9f1434e717f9e0a77fcb2c0c",
+      "kind": "managed"
+    },
+    ".cursor/skills/no-prose/SKILL.md": {
+      "hash": "208ee29daddf8fe899bb17f094e13725c64e1302478854b5b0ac1bbe70d152e4",
+      "kind": "managed"
+    },
+    ".cursor/skills/no-comments/SKILL.md": {
+      "hash": "d7dce1261393d336c295d57d0e162d07126a1841cb67fb7e4cd0f9d761333b70",
+      "kind": "managed"
+    },
+    ".cursor/skills/create-verification-skill/SKILL.md": {
+      "hash": "f992824061cfe6db2d910e5841050c605b024020b9c0c02ce90101f1a2c0b5e9",
+      "kind": "managed"
+    },
+    ".cursor/skills/shift-left/SKILL.md": {
+      "hash": "3fffb21ccd89125cfab4e594906a324156799f5259649ce76eab99dabaf42a12",
+      "kind": "managed"
+    },
+    ".cursor/skills/intent-compete/SKILL.md": {
+      "hash": "db5c7fe016c66c29b09b3bd80cf732f7e76fa3f8f7f1a6b82c50a2ed2a870f38",
+      "kind": "managed"
+    },
+    ".cursor/skills/statechart/SKILL.md": {
+      "hash": "fd42896a2170203ca31b32e29f58053e4ed84cece1e40e31a6ace5a81b069b6f",
+      "kind": "managed"
+    },
+    "CLAUDE.md": {
+      "hash": "bd7877799da584776d36cea7bedf2e264ffff0f692bd52ed55a14c38046635c1",
+      "kind": "block"
+    },
+    ".claude/commands/no-prose.md": {
+      "hash": "208ee29daddf8fe899bb17f094e13725c64e1302478854b5b0ac1bbe70d152e4",
+      "kind": "managed"
+    },
+    ".claude/commands/no-comments.md": {
+      "hash": "d7dce1261393d336c295d57d0e162d07126a1841cb67fb7e4cd0f9d761333b70",
+      "kind": "managed"
+    },
+    ".claude/commands/create-verification-skill.md": {
+      "hash": "f992824061cfe6db2d910e5841050c605b024020b9c0c02ce90101f1a2c0b5e9",
+      "kind": "managed"
+    },
+    ".claude/commands/shift-left.md": {
+      "hash": "3fffb21ccd89125cfab4e594906a324156799f5259649ce76eab99dabaf42a12",
+      "kind": "managed"
+    },
+    ".claude/commands/intent-compete.md": {
+      "hash": "db5c7fe016c66c29b09b3bd80cf732f7e76fa3f8f7f1a6b82c50a2ed2a870f38",
+      "kind": "managed"
+    },
+    ".claude/commands/statechart.md": {
+      "hash": "fd42896a2170203ca31b32e29f58053e4ed84cece1e40e31a6ace5a81b069b6f",
+      "kind": "managed"
+    },
+    ".github/copilot-instructions.md": {
+      "hash": "366228ca0533e525f6e5499c0f11a21a7c2b8248ecf68c672a0732150b456c17",
+      "kind": "block"
+    },
+    ".github/prompts/no-prose.prompt.md": {
+      "hash": "208ee29daddf8fe899bb17f094e13725c64e1302478854b5b0ac1bbe70d152e4",
+      "kind": "managed"
+    },
+    ".github/prompts/no-comments.prompt.md": {
+      "hash": "d7dce1261393d336c295d57d0e162d07126a1841cb67fb7e4cd0f9d761333b70",
+      "kind": "managed"
+    },
+    ".github/prompts/create-verification-skill.prompt.md": {
+      "hash": "f992824061cfe6db2d910e5841050c605b024020b9c0c02ce90101f1a2c0b5e9",
+      "kind": "managed"
+    },
+    ".github/prompts/shift-left.prompt.md": {
+      "hash": "3fffb21ccd89125cfab4e594906a324156799f5259649ce76eab99dabaf42a12",
+      "kind": "managed"
+    },
+    ".github/prompts/intent-compete.prompt.md": {
+      "hash": "db5c7fe016c66c29b09b3bd80cf732f7e76fa3f8f7f1a6b82c50a2ed2a870f38",
+      "kind": "managed"
+    },
+    ".github/prompts/statechart.prompt.md": {
+      "hash": "fd42896a2170203ca31b32e29f58053e4ed84cece1e40e31a6ace5a81b069b6f",
+      "kind": "managed"
+    },
+    ".clang-tidy": {
+      "hash": "904d284a5cb35865e5e2664b4db86bcbf05646b4dcb46d158d3d9febec9608f0",
+      "kind": "managed"
+    },
+    ".clang-format": {
+      "hash": "a57a554d3fddcfa0088cd9e1f340f13a9505786bac74cd1cc92daa9ea18a9baf",
+      "kind": "managed"
+    },
+    ".editorconfig": {
+      "hash": "bff662ef8adb866087c5e58d663f9acb26ca93b52985015048caeead9783f229",
+      "kind": "managed"
+    },
+    "scripts/verify.mjs": {
+      "hash": "89415efd9b7b32313960b84b03962d40f7233b1214e38d78badc9113f89ed236",
+      "kind": "managed"
+    },
+    "docs/feature-map.md": {
+      "hash": "038742bce1b51a9c2d7f5a1c815e2a3c3f717c928fe1d9588e143fafeaa66e61",
+      "kind": "managed"
+    }
+  }
+}
