@@ -7,6 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Drogon REQUIRED)
 find_package(OpenSSL REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MOSQUITTO REQUIRED IMPORTED_TARGET libmosquitto)
 
 add_executable(drogon-dashboard-server
   src/main.cpp
@@ -14,7 +16,9 @@ add_executable(drogon-dashboard-server
   controllers/ApiController.cpp
   controllers/AuthController.cpp
   controllers/ExternalApiController.cpp
+  controllers/WsController.cpp
   filters/AuthFilter.cpp
+  mqtt/MqttSubscriber.cpp
 )
 
 target_include_directories(drogon-dashboard-server PRIVATE
@@ -25,6 +29,7 @@ target_link_libraries(drogon-dashboard-server PRIVATE
   Drogon::Drogon
   SQLite3_lib
   OpenSSL::Crypto
+  PkgConfig::MOSQUITTO
 )
 
 target_compile_options(drogon-dashboard-server PRIVATE
