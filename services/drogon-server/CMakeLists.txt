@@ -49,6 +49,7 @@ if(BUILD_TESTING)
     auth/UserStore.cpp
     tests/unit/auth_utils_test.cpp
     tests/unit/topic_cache_test.cpp
+    tests/unit/uci_publish_validator_test.cpp
     tests/unit/user_store_test.cpp
   )
   target_include_directories(drogon_unit_tests PRIVATE
