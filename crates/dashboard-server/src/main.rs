@@ -53,6 +53,9 @@ struct Args {
     #[arg(long, env = "UCI_BACKUP_DIR", default_value = "./data/uci_backup")]
     uci_backup_dir: PathBuf,
 
+    #[arg(long, env = "LOGS_DIR", default_value = "./data/logs")]
+    logs_dir: PathBuf,
+
     #[arg(long, env = "OPENWRT_MODE", default_value_t = false)]
     openwrt: bool,
 
@@ -125,6 +128,7 @@ async fn main() -> anyhow::Result<()> {
     let last_ext_a429_ms = Arc::new(AtomicU64::new(0));
     let latest_a429 = Arc::new(RwLock::new(None));
     let local_sim = Arc::new(Mutex::new(FlightSimulator::new()));
+    let uci_state = Arc::new(RwLock::new(IndexMap::<String, UciPackage>::new()));
     let services_health = Arc::new(RwLock::new({
         let mut m = IndexMap::new();
         m.insert("dashboard-server".to_string(), "online".to_string());
@@ -141,6 +145,7 @@ async fn main() -> anyhow::Result<()> {
         let latest = Arc::clone(&latest_a429);
         let ext_ts = Arc::clone(&last_ext_a429_ms);
         let health_map = Arc::clone(&services_health);
+        let uci_state = Arc::clone(&uci_state);
 
         tokio::spawn(async move {
             loop {
@@ -180,7 +185,15 @@ async fn main() -> anyhow::Result<()> {
                             }
                         } else if topic.starts_with("aircraft/uci/state/") {
                             if let Ok(pkg) = serde_json::from_slice::<UciPackage>(&p.payload) {
-                                let _ = ws_tx.send(WsEvent::UciUpdated(pkg));
+                                let mut map = uci_state.write().await;
+                                let accept = map.get(&pkg.name).is_none_or(|cur| {
+                                    pkg.version == 0 || pkg.version >= cur.version
+                                });
+                                if accept {
+                                    map.insert(pkg.name.clone(), pkg.clone());
+                                    drop(map);
+                                    let _ = ws_tx.send(WsEvent::UciUpdated(pkg));
+                                }
                             }
                         } else if topic.starts_with("aircraft/uci/ack/") {
                             if let Ok(ack) = serde_json::from_slice::<UciAck>(&p.payload) {
@@ -276,6 +289,7 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState {
         auth,
         uci,
+        uci_state,
         mqtt: mqtt_client,
         mqtt_connected,
         services_health,
@@ -283,6 +297,7 @@ async fn main() -> anyhow::Result<()> {
         local_sim,
         ws_tx,
         openwrt_mode: args.openwrt,
+        logs_dir: args.logs_dir,
     };
 
     let router = build_router(state, args.static_dir.clone());

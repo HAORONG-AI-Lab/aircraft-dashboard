@@ -42,6 +42,8 @@ impl UciSection {
 #[ts(export, export_to = "../../../contracts/")]
 pub struct UciPackage {
     pub name: String,
+    #[serde(default)]
+    pub version: u64,
     pub sections: Vec<UciSection>,
 }
 
@@ -49,6 +51,7 @@ impl UciPackage {
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
+            version: 0,
             sections: Vec::new(),
         }
     }

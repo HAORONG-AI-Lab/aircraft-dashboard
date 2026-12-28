@@ -134,6 +134,7 @@ pub fn parse_uci(package_name: &str, content: &str) -> UciPackage {
 
     UciPackage {
         name: package_name.to_string(),
+        version: 0,
         sections,
     }
 }
