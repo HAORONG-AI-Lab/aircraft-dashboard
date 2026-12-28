@@ -1,7 +1,7 @@
 #include "controllers/WsController.h"
 
 #include "auth/SessionStore.h"
-#include "filters/AuthUtils.h"
+#include "auth/AuthUtils.h"
 #include "state/TopicCache.h"
 
 #include <json/json.h>

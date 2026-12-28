@@ -1,6 +1,6 @@
 #include "filters/AuthFilter.h"
 #include "auth/SessionStore.h"
-#include "filters/AuthUtils.h"
+#include "auth/AuthUtils.h"
 
 #include <json/json.h>
 

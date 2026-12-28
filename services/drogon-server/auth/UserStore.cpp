@@ -1,6 +1,6 @@
 #include "auth/UserStore.h"
 
-#include "filters/AuthUtils.h"
+#include "auth/AuthUtils.h"
 
 #include <openssl/evp.h>
 #include <openssl/rand.h>
