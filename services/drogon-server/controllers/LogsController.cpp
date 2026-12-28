@@ -22,9 +22,17 @@ fs::path logs_dir() {
   return fs::path(env_dir != nullptr && env_dir[0] != '\0' ? env_dir : "data/logs");
 }
 
+bool is_encrypted_log_filename(std::string_view name) {
+  constexpr std::string_view kSuffix = ".log.gz.enc";
+  return name.size() > kSuffix.size() &&
+         name.substr(name.size() - kSuffix.size()) == kSuffix;
+}
+
 bool is_safe_log_filename(std::string_view name) {
   if (name.size() < 5 || name.size() > 128) return false;
-  if (name.substr(name.size() - 4) != ".log") return false;
+  const bool valid_ext =
+      is_encrypted_log_filename(name) || name.substr(name.size() - 4) == ".log";
+  if (!valid_ext) return false;
   if (name.find("..") != std::string_view::npos) return false;
   for (unsigned char ch : name) {
     const bool ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
@@ -64,6 +72,7 @@ void LogsController::listLogs(
       Json::Value obj;
       obj["filename"] = name;
       obj["size_bytes"] = static_cast<Json::UInt64>(size);
+      obj["encrypted"] = is_encrypted_log_filename(name);
       files.append(obj);
     }
   }
@@ -102,7 +111,9 @@ void LogsController::downloadLog(
 
   auto resp = drogon::HttpResponse::newHttpResponse();
   resp->setStatusCode(drogon::k200OK);
-  resp->setContentTypeCode(drogon::CT_TEXT_PLAIN);
+  resp->setContentTypeCode(is_encrypted_log_filename(filename)
+                               ? drogon::CT_APPLICATION_OCTET_STREAM
+                               : drogon::CT_TEXT_PLAIN);
   resp->setBody(oss.str());
   resp->addHeader("Content-Disposition", "attachment; filename=\"" + filename + "\"");
   resp->addHeader("Cache-Control", "no-store");

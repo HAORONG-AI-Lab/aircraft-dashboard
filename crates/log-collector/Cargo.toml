@@ -11,6 +11,8 @@ aircraft-topics = { path = "../aircraft-topics" }
 anyhow.workspace = true
 chrono.workspace = true
 clap.workspace = true
+flate2 = "1"
+ring = "0.17"
 rumqttc.workspace = true
 serde_json.workspace = true
 tokio.workspace = true

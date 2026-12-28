@@ -163,6 +163,10 @@ pub struct LogReady {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filename: Option<String>,
     pub size_bytes: u64,
+    #[serde(default)]
+    pub compressed: bool,
+    #[serde(default)]
+    pub encrypted: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
