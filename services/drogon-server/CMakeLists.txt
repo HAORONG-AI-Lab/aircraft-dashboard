@@ -16,6 +16,7 @@ add_executable(drogon-dashboard-server
   controllers/ApiController.cpp
   controllers/AuthController.cpp
   controllers/ExternalApiController.cpp
+  controllers/LogsController.cpp
   controllers/WsController.cpp
   filters/AuthFilter.cpp
   mqtt/MqttSubscriber.cpp

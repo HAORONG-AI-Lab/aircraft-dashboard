@@ -1,0 +1,17 @@
+[package]
+name = "cmd-runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+aircraft-topics = { path = "../aircraft-topics" }
+anyhow.workspace = true
+clap.workspace = true
+rumqttc.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
