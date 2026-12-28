@@ -1,0 +1,25 @@
+#!/bin/sh /etc/rc.common
+
+START=96
+STOP=10
+USE_PROCD=1
+
+start_service() {
+    mkdir -p /etc/aircraft-dashboard/logs
+    if [ ! -f /etc/aircraft-dashboard/log.key ]; then
+        head -c 32 /dev/urandom | hexdump -ve '1/1 "%02x"' > /etc/aircraft-dashboard/log.key
+        chmod 600 /etc/aircraft-dashboard/log.key
+    fi
+    LOG_ENCRYPTION_KEY="$(cat /etc/aircraft-dashboard/log.key)"
+    procd_open_instance
+    procd_set_param env LOG_ENCRYPTION_KEY="$LOG_ENCRYPTION_KEY"
+    procd_set_param command /usr/bin/log-collector \
+        --mqtt-host 127.0.0.1 \
+        --mqtt-port 1883 \
+        --target local \
+        --output-dir /etc/aircraft-dashboard/logs
+    procd_set_param respawn
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_close_instance
+}

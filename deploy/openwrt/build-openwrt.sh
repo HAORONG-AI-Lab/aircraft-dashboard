@@ -11,14 +11,16 @@ ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "==> Building static Rust binaries for OpenWrt ARM64 (aarch64-unknown-linux-musl)..."
-cargo zigbuild --release --target aarch64-unknown-linux-musl -p a429-sim -p dashboard-server
+cargo zigbuild --release --target aarch64-unknown-linux-musl -p a429-sim -p cmd-runner -p dashboard-server -p log-collector
 
 LLVM_STRIP="${LLVM_STRIP:-/opt/homebrew/opt/llvm@22/bin/llvm-strip}"
 if [[ -x "$LLVM_STRIP" ]]; then
   echo "==> Stripping Linux ELF Rust binaries with $LLVM_STRIP..."
   "$LLVM_STRIP" --strip-unneeded \
     target/aarch64-unknown-linux-musl/release/dashboard-server \
-    target/aarch64-unknown-linux-musl/release/a429-sim
+    target/aarch64-unknown-linux-musl/release/a429-sim \
+    target/aarch64-unknown-linux-musl/release/cmd-runner \
+    target/aarch64-unknown-linux-musl/release/log-collector
 fi
 
 MOSQUITTO_INCLUDE_DIR="${MOSQUITTO_INCLUDE_DIR:-/opt/homebrew/include}"
@@ -71,5 +73,7 @@ fi
 echo "==> Build outputs:"
 echo "  - target/aarch64-unknown-linux-musl/release/dashboard-server"
 echo "  - target/aarch64-unknown-linux-musl/release/a429-sim"
+echo "  - target/aarch64-unknown-linux-musl/release/cmd-runner"
+echo "  - target/aarch64-unknown-linux-musl/release/log-collector"
 echo "  - services/mqtt-uci-cpp/build-openwrt/mqtt-uci-server"
 [[ -d "$APP_DIR/dist" ]] && echo "  - $APP_DIR/dist/"

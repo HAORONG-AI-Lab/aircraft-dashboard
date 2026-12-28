@@ -5,7 +5,7 @@ STOP=10
 USE_PROCD=1
 
 start_service() {
-    mkdir -p /etc/aircraft-dashboard/db /etc/aircraft-dashboard/uci_backup /etc/aircraft-dashboard/tls
+    mkdir -p /etc/aircraft-dashboard/db /etc/aircraft-dashboard/uci_backup /etc/aircraft-dashboard/tls /etc/aircraft-dashboard/logs
     if [ ! -f /etc/aircraft-dashboard/jwt.secret ]; then
         head -c 32 /dev/urandom | hexdump -ve '1/1 "%02x"' > /etc/aircraft-dashboard/jwt.secret
         chmod 600 /etc/aircraft-dashboard/jwt.secret
@@ -19,6 +19,7 @@ start_service() {
         --database-url sqlite:///etc/aircraft-dashboard/db/dashboard.db \
         --uci-dir /etc/config \
         --uci-backup-dir /etc/aircraft-dashboard/uci_backup \
+        --logs-dir /etc/aircraft-dashboard/logs \
         --openwrt \
         --mqtt-host 127.0.0.1 \
         --mqtt-port 1883 \

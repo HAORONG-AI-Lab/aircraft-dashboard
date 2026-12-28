@@ -44,6 +44,7 @@ check_status() {
 
 check_status "GET /" "200" "$BASE/"
 check_status "unauth GET /api/uci/wireless" "401" "$BASE/api/uci/wireless"
+check_status "unauth GET /api/logs" "401" "$BASE/api/logs"
 check_status "unauth PATCH /api/uci/system/system" "401" \
   -X PATCH -H "Content-Type: application/json" -d '{"options":{}}' "$BASE/api/uci/system/system"
 
