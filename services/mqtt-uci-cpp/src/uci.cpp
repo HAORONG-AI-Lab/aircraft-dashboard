@@ -1,5 +1,8 @@
 #include "uci.hpp"
 
+#include <sys/wait.h>
+#include <unistd.h>
+
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -199,7 +202,14 @@ Package parse_uci(const std::string& package_name, const std::string& content) {
     return pkg;
 }
 
+static bool is_system_package(const std::string& package_name) {
+    return package_name == "system" || package_name == "network" ||
+           package_name == "wireless" || package_name == "firewall" ||
+           package_name == "dhcp";
+}
+
 std::string serialize_uci(const Package& pkg) {
+    const bool emit_uuid = !is_system_package(pkg.name);
     std::ostringstream out;
     for (size_t i = 0; i < pkg.sections.size(); ++i) {
         const auto& sec = pkg.sections[i];
@@ -209,7 +219,9 @@ std::string serialize_uci(const Package& pkg) {
         } else {
             out << "config " << sec.section_type << '\n';
         }
-        out << "\toption uuid " << quote_uci(sec.uuid) << '\n';
+        if (emit_uuid && !sec.uuid.empty()) {
+            out << "\toption uuid " << quote_uci(sec.uuid) << '\n';
+        }
         for (const auto& [k, v] : sec.options) {
             out << "\toption " << k << ' ' << quote_uci(v) << '\n';
         }
@@ -383,8 +395,20 @@ void Manager::trigger_openwrt_reload(const std::string& package_name) const {
         package_name == "wireless" || package_name == "firewall" ||
         package_name == "dhcp") {
         std::cout << "[uci-cpp] Triggering OpenWrt reload_config for " << package_name << std::endl;
-        const int rc = std::system("reload_config");
-        if (rc != 0) {
+        const pid_t pid = fork();
+        if (pid < 0) {
+            std::cerr << "[uci-cpp] fork failed for reload_config (" << package_name << ")" << std::endl;
+            return;
+        }
+        if (pid == 0) {
+            char prog[] = "reload_config";
+            char* const argv[] = {prog, nullptr};
+            execvp(prog, argv);
+            _exit(127);
+        }
+        int status = 0;
+        if (waitpid(pid, &status, 0) < 0 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+            const int rc = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
             std::cerr << "[uci-cpp] reload_config failed (rc=" << rc << ") for " << package_name << std::endl;
         }
     }

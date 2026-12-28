@@ -32,4 +32,4 @@ target_link_libraries(mqtt-uci-server PRIVATE
     pthread
 )
 
-target_compile_options(mqtt-uci-server PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(mqtt-uci-server PRIVATE -Wall -Wextra -Wpedantic -Werror)

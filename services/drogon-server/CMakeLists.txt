@@ -24,6 +24,7 @@ add_executable(drogon-dashboard-server
 
 target_include_directories(drogon-dashboard-server PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/../aircraft-common-cpp/include
 )
 
 target_link_libraries(drogon-dashboard-server PRIVATE
@@ -55,6 +56,7 @@ if(BUILD_TESTING)
   )
   target_include_directories(drogon_unit_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../aircraft-common-cpp/include
   )
   target_link_libraries(drogon_unit_tests PRIVATE
     GTest::gtest_main
