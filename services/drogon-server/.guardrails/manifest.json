@@ -1,17 +1,16 @@
 {
   "version": 1,
+  "cliVersion": "0.6.1",
+  "kind": "cpp",
   "stack": "drogon",
   "strictReact": false,
   "burnIn": true,
   "tools": [
-    "antigravity",
-    "cursor",
-    "claude",
-    "copilot"
+    "antigravity"
   ],
   "files": {
     "AGENTS.md": {
-      "hash": "2028b982244faf57c0be35382b5b8d5c7e7533e240ff80dec01b159bd7ee3cc9",
+      "hash": "ab81aae1d3215b2e693208d0111f6cdcefdedd030f0a025a5e969583708815c7",
       "kind": "block"
     },
     ".guardrails/BACKGROUND.md": {
@@ -127,7 +126,7 @@
       "kind": "managed"
     },
     ".clang-tidy": {
-      "hash": "904d284a5cb35865e5e2664b4db86bcbf05646b4dcb46d158d3d9febec9608f0",
+      "hash": "fbac575c2b7d5733cbd853072487ff89941fb916c7114a25aa276989c9fe792c",
       "kind": "managed"
     },
     ".clang-format": {

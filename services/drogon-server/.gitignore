@@ -8,3 +8,4 @@ uploads/
 .guardrails/evidence/
 .guardrails/verify-state.json
 .guardrails/verify-launch.log
+.guardrails/last-check.log
