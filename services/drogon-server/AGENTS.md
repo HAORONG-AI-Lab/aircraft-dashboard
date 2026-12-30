@@ -39,7 +39,8 @@ Command run: <command or real user path>
 Observed result: <verbatim excerpt>
 Before/After or test output: <delta or failing -> passing output>
 ```
-For UI changes, include screenshot/trace paths obtained via the real user path (e.g. `node scripts/verify.mjs --screenshot <url>`; `gai check` fails on missing or stale screenshots). If you cannot run it, write **Unverified** and explain why.
+Report passing commands as plain outcome + key output (e.g. `123 pass, 0 fail`); omit raw `exit 0` and include exit codes only on failure.
+For UI changes, include screenshot/trace paths obtained via the real user path (e.g. `node scripts/verify.mjs --screenshot`; `gai check` fails on missing or stale screenshots). If you cannot run it, write **Unverified** and explain why.
 
 ## 3. Bug Fix Protocol
 1. **Reproduce** (paste command + error; if not reproducible, stop).
@@ -84,7 +85,18 @@ Wait for user approval before adding a new lint/test/script.
 - When architecture forks, compare 2–3 minimal runnable prototypes against shared criteria instead of deferring blindly.
 
 ## 8. Workflows
-- `no-prose` · `no-comments` · `create-verification-skill` · `shift-left` · `intent-compete` · `statechart`
+- `no-prose` · `no-comments` · `create-verification-skill` · `shift-left` · `intent-compete` · `statechart` · `execute` · `quality`
+
+## 8a. Scoped Verification
+Match the local check set to the diff. Reuse prior evidence when source, deps, and config are unchanged.
+
+| Change type | Run locally | Skip unless asked |
+| --- | --- | --- |
+| Docs only | Diff, format, links | Build / tests / screenshots |
+| Logic / helpers | Targeted unit tests + lint on touched files (`typecheck` if contracts changed) | Full smoke / E2E |
+| UI page / route / bridge | Affected `verify` scenes (screenshot + trace) + matching unit tests | Unrelated pages |
+| Window lifecycle / auth / transport | Matching unit tests + build + smoke | Package signing |
+| Review | Reuse existing evidence when inputs are unchanged | Blind full re-runs |
 
 ## 9. Burn-In Mode (Default Recommended)
 While calibrating guardrails on a repo, log real outcomes to `.guardrails/log.jsonl` (gitignored):
@@ -100,6 +112,7 @@ Before telling the user a task is done, verify every applicable item:
 - [ ] **Tests**: Relevant unit/integration tests pass (prefer targeted runs like `vp test related` or `--changed`); bug fixes include a failing→passing test.
 - [ ] **Runtime Evidence**: Ran the real CLI / API / UI path (no internal setters) and pasted verbatim output (plus fresh screenshot/trace for UI).
 - [ ] **Docs & Paths**: No dead file references in `AGENTS.md` (`gai doctor`).
+- [ ] **Scope**: Diff stays inside the confirmed files and non-goals; replaced code was deleted rather than wrapped.
 - [ ] **Diff Hygiene**: No unrequested markdown docs, no stray secrets/keys, no workaround comments or bare suppressions (`git diff`).
 - [ ] **Shift-Left**: If corrected by the user, proposed a higher-level check (types/lint/test/script) and logged the outcome in `.guardrails/log.jsonl`.
 
