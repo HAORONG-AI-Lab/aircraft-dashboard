@@ -42,13 +42,45 @@ void publish_json(struct mosquitto* mosq,
                   int qos,
                   bool retain) {
   const std::string payload = json_stringify(body);
-  mosquitto_publish(mosq,
-                    nullptr,
-                    topic.c_str(),
-                    static_cast<int>(payload.size()),
-                    payload.data(),
-                    qos,
-                    retain);
+  const int rc = mosquitto_publish(mosq,
+                                   nullptr,
+                                   topic.c_str(),
+                                   static_cast<int>(payload.size()),
+                                   payload.data(),
+                                   qos,
+                                   retain);
+  if (rc != MOSQ_ERR_SUCCESS) {
+    std::cerr << "mqtt publish failed topic=" << topic << " rc=" << rc << '\n';
+  }
+}
+
+void publish_exec_status(struct mosquitto* mosq,
+                         const AppContext& ctx,
+                         const std::string& req_id,
+                         const std::string& command,
+                         const cmd_runner::ExecResult& res) {
+  Json::Value body;
+  body["req_id"] = req_id;
+  body["target"] = ctx.target;
+  body["command"] = command;
+  body["status"] = cmd_runner::exec_status_label(res);
+  body["ok"] = res.ok;
+  if (res.has_exit_code) {
+    body["exit_code"] = res.exit_code;
+  } else {
+    body["exit_code"] = Json::nullValue;
+  }
+  if (!res.error.empty()) {
+    body["error"] = res.error;
+  }
+  body["duration_ms"] = static_cast<Json::UInt64>(res.duration_ms);
+
+  if (const auto res_topic = aircraft::cmd_result_topic(req_id); res_topic.has_value()) {
+    publish_json(mosq, *res_topic, body, 1, false);
+  }
+  if (const auto status_topic = aircraft::cmd_status_topic(req_id); status_topic.has_value()) {
+    publish_json(mosq, *status_topic, body, 1, false);
+  }
 }
 
 void on_connect(struct mosquitto* mosq, void* userdata, int rc) {
@@ -77,24 +109,57 @@ void on_message(struct mosquitto* mosq,
   std::string errs;
   std::istringstream iss(
       std::string(static_cast<const char*>(msg->payload), static_cast<std::size_t>(msg->payloadlen)));
-  if (!Json::parseFromStream(builder, iss, &req, &errs) || !req["req_id"].isString() ||
-      !req["command"].isString()) {
+  if (!Json::parseFromStream(builder, iss, &req, &errs) || !req["req_id"].isString()) {
     return;
   }
 
   const std::string req_id = req["req_id"].asString();
-  const std::string command = req["command"].asString();
   if (!aircraft::is_safe_segment(req_id)) return;
 
+  if (!req["command"].isString()) {
+    cmd_runner::ExecResult err_res;
+    err_res.error = "missing or invalid command field";
+    publish_exec_status(mosq, *ctx, req_id, "", err_res);
+    return;
+  }
+  const std::string command = req["command"].asString();
+
   std::vector<std::string> args;
-  if (req["args"].isArray()) {
+  if (req.isMember("args")) {
+    if (!req["args"].isArray()) {
+      cmd_runner::ExecResult err_res;
+      err_res.error = "args must be an array of strings";
+      publish_exec_status(mosq, *ctx, req_id, command, err_res);
+      return;
+    }
     for (const auto& item : req["args"]) {
-      if (item.isString() && args.size() < 32) {
-        args.push_back(item.asString());
+      if (!item.isString()) {
+        cmd_runner::ExecResult err_res;
+        err_res.error = "args entries must be strings";
+        publish_exec_status(mosq, *ctx, req_id, command, err_res);
+        return;
       }
+      if (args.size() >= 32) {
+        cmd_runner::ExecResult err_res;
+        err_res.error = "too many arguments (max 32)";
+        publish_exec_status(mosq, *ctx, req_id, command, err_res);
+        return;
+      }
+      args.push_back(item.asString());
     }
   }
-  const int timeout_ms = req["timeout_ms"].isInt() ? req["timeout_ms"].asInt() : 10000;
+
+  int timeout_ms = 10000;
+  if (req.isMember("timeout_ms")) {
+    if (!req["timeout_ms"].isInt()) {
+      cmd_runner::ExecResult err_res;
+      err_res.error = "timeout_ms must be an integer";
+      publish_exec_status(mosq, *ctx, req_id, command, err_res);
+      return;
+    }
+    timeout_ms = req["timeout_ms"].asInt();
+  }
+
   const auto res = cmd_runner::run_allowlisted(command, args, ctx->allowlist, timeout_ms);
 
   if (const auto out_topic = aircraft::cmd_output_topic(req_id); out_topic.has_value()) {
@@ -114,23 +179,7 @@ void on_message(struct mosquitto* mosq,
     }
   }
 
-  if (const auto res_topic = aircraft::cmd_result_topic(req_id); res_topic.has_value()) {
-    Json::Value body;
-    body["req_id"] = req_id;
-    body["target"] = ctx->target;
-    body["command"] = command;
-    body["ok"] = res.ok;
-    if (res.has_exit_code) {
-      body["exit_code"] = res.exit_code;
-    } else {
-      body["exit_code"] = Json::nullValue;
-    }
-    if (!res.error.empty()) {
-      body["error"] = res.error;
-    }
-    body["duration_ms"] = static_cast<Json::UInt64>(res.duration_ms);
-    publish_json(mosq, *res_topic, body, 1, false);
-  }
+  publish_exec_status(mosq, *ctx, req_id, command, res);
 }
 
 }  // namespace

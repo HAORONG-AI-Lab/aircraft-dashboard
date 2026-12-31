@@ -13,6 +13,7 @@ TEST(AircraftTopicsTest, BuildsAndParsesTopics) {
   EXPECT_EQ(aircraft::cmd_exec_topic("local"), "aircraft/cmd/exec/local");
   EXPECT_EQ(aircraft::cmd_output_topic("r1"), "aircraft/cmd/output/r1");
   EXPECT_EQ(aircraft::cmd_result_topic("r1"), "aircraft/cmd/result/r1");
+  EXPECT_EQ(aircraft::cmd_status_topic("r1"), "aircraft/cmd/status/r1");
   EXPECT_EQ(aircraft::logs_request_topic("pi-1"), "aircraft/logs/request/pi-1");
   EXPECT_EQ(aircraft::logs_ready_topic("log-1"), "aircraft/logs/ready/log-1");
   EXPECT_EQ(aircraft::parse_cmd_exec_target("aircraft/cmd/exec/pi-1"), "pi-1");

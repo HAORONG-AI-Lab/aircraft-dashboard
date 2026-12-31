@@ -28,6 +28,8 @@ inline constexpr std::string_view kCmdOutputPrefix = "aircraft/cmd/output/";
 inline constexpr std::string_view kCmdOutputFilter = "aircraft/cmd/output/#";
 inline constexpr std::string_view kCmdResultPrefix = "aircraft/cmd/result/";
 inline constexpr std::string_view kCmdResultFilter = "aircraft/cmd/result/#";
+inline constexpr std::string_view kCmdStatusPrefix = "aircraft/cmd/status/";
+inline constexpr std::string_view kCmdStatusFilter = "aircraft/cmd/status/#";
 
 inline constexpr std::string_view kLogsRequestPrefix = "aircraft/logs/request/";
 inline constexpr std::string_view kLogsRequestFilter = "aircraft/logs/request/#";
@@ -123,6 +125,10 @@ inline std::optional<std::string> cmd_output_topic(std::string_view req_id) {
 
 inline std::optional<std::string> cmd_result_topic(std::string_view req_id) {
   return build_single_topic(kCmdResultPrefix, req_id);
+}
+
+inline std::optional<std::string> cmd_status_topic(std::string_view req_id) {
+  return build_single_topic(kCmdStatusPrefix, req_id);
 }
 
 inline std::optional<std::string> logs_request_topic(std::string_view target) {

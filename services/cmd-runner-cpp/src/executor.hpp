@@ -21,6 +21,8 @@ std::unordered_set<std::string> default_allowlist();
 
 bool is_safe_command_name(const std::string& cmd);
 
+const char* exec_status_label(const ExecResult& res);
+
 ExecResult run_command_execvp(const std::string& command,
                               const std::vector<std::string>& args,
                               int timeout_ms,

@@ -1,6 +1,6 @@
 # AGENTS.md — Aircraft Control Dashboard Architecture Rules
 
-This file is the shared contract for all agent conversations (`system`, `backend`, `ui`, `validation`) working on `/Volumes/Haorong's Disk/dev/aircraft-dashboard`.
+This file is the shared contract for all agent conversations (`system`, `backend`, `ui`, `validation`) working on `aircraft-dashboard`.
 
 ## 1. Architecture & Hard Rules
 
